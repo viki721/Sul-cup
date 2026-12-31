@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Handebol Pro — Campeonato, Inscrições e Classificação</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Barlow Condensed"', 'sans-serif'],
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            courtRed: '#DC2626',
+            courtDark: '#0A0A0C',
+            courtSurface: '#141418',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+    .font-display {
+      font-family: 'Barlow Condensed', sans-serif;
+      letter-spacing: 0.02em;
+    }
+    /* Linhas estilizadas de quadra de handebol no hero */
+    .handball-court-bg {
+      background:
+        radial-gradient(circle at 82% 50%, rgba(220, 38, 38, 0.24) 0%, rgba(220, 38, 38, 0.05) 38%, transparent 62%),
+        linear-gradient(135deg, #09090b 0%, #141418 55%, #1c090c 100%);
+    }
+    .court-lines {
+      background-image:
+        linear-gradient(to right, rgba(255,255,255,0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,0.06) 1px, transparent 1px);
+      background-size: 48px 48px;
+    }
+    .clip-slant {
+      clip-path: polygon(0 0, 100% 0, 94% 100%, 0% 100%);
+    }
+    .toast-enter {
+      animation: toastIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    /* Scrollbar fina em tabelas */
+    ::-webkit-scrollbar { height: 8px; width: 8px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Barra de Navegação Superior -->
+  <header class="sticky top-0 z-40 bg-zinc-950/95 backdrop-blur border-b-2 border-red-600 text-white shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Marca -->
+      <a href="#topo" class="flex items-center gap-2.5 group shrink-0">
+        <div class="w-10 h-10 rounded-xl bg-red-600 flex items-center justify-center shadow-md shadow-red-600/30 group-hover:scale-105 transition">
+          <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M5.5 7.5c3.5 2 3.5 7 0 9" />
+            <path d="M18.5 7.5c-3.5 2-3.5 7 0 9" />
+            <path d="M12 3v18" />
+          </svg>
+        </div>
+        <div class="leading-none">
+          <span class="font-display text-2xl font-black uppercase tracking-wider text-white">Handebol<span class="text-red-500">Pro</span></span>
+          <span class="block text-[10px] uppercase tracking-[0.2em] text-zinc-400">Campeonato Oficial</span>
+        </div>
+      </a>
+
+      <!-- Links de Navegação Desktop -->
+      <nav class="hidden md:flex items-center gap-6 text-sm font-semibold text-zinc-300">
+        <a href="#sobre" class="hover:text-white transition">Como Funciona</a>
+        <a href="#inscricao" class="hover:text-white transition">Inscrever Equipa</a>
+        <a href="#classificacao" class="hover:text-white transition">Classificação</a>
+        <a href="#artilharia" class="hover:text-white transition">Melhor Marcador</a>
+        <a href="#info-campeonato" class="hover:text-white transition">Data &amp; Local</a>
+      </nav>
+
+      <!-- Ações Direita -->
+      <div class="flex items-center gap-2">
+        <button id="btnAdminToggle" type="button"
+          class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold uppercase tracking-wide border transition cursor-pointer bg-red-600 hover:bg-red-500 text-white border-red-500 shadow-sm">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <rect x="3" y="11" width="18" height="11" rx="2" />
+            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+          </svg>
+          <span id="adminBtnLabel">Admin</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO / INTRODUÇÃO DO CAMPEONATO -->
+  <section id="topo" class="relative handball-court-bg text-white overflow-hidden">
+    <div class="absolute inset-0 court-lines pointer-events-none"></div>
+
+    <!-- Marca d'água SVG de área de baliza de handebol -->
+    <svg class="hidden lg:block absolute right-0 top-1/2 -translate-y-1/2 h-[420px] w-[320px] text-white/10 pointer-events-none" viewBox="0 0 320 420" fill="none">
+      <rect x="10" y="10" width="300" height="400" stroke="currentColor" stroke-width="3" />
+      <path d="M310 105 A 125 105 0 0 0 310 315" stroke="#EF4444" stroke-width="4" fill="rgba(220,38,38,0.12)" />
+      <line x1="10" y1="210" x2="310" y2="210" stroke="currentColor" stroke-width="2" stroke-dasharray="8 8" />
+      <circle cx="215" cy="210" r="5" fill="#EF4444" />
+    </svg>
+
+    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 lg:py-24">
+      <div class="grid lg:grid-cols-12 gap-10 items-center">
+        <div class="lg:col-span-7 space-y-6">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-red-600/20 border border-red-500/40 text-red-300 text-xs font-bold uppercase tracking-widest">
+            <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
+            Inscrições Abertas • Vagas Ilimitadas
+          </div>
+
+          <h1 class="font-display text-5xl sm:text-6xl lg:text-7xl font-black uppercase leading-[0.95] tracking-tight">
+            Velocidade, Raça e <span class="text-red-500">Golo</span> na Quadra de Handebol
+          </h1>
+
+          <p id="sobre" class="text-base sm:text-lg text-zinc-300 max-w-2xl leading-relaxed">
+            Bem-vindo ao portal oficial do Campeonato de Handebol. Aqui as equipas inscrevem-se sem limite de vagas com o elenco configurado pela organização, a classificação calcula automaticamente pontos e saldo de golos, e a corrida pela artilharia é acompanhada lance a lance.
+          </p>
+
+          <div class="flex flex-wrap gap-3 pt-1">
+            <a href="#inscricao"
+              class="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-sm uppercase tracking-wider shadow-lg shadow-red-600/30 transition">
+              Inscrever a Minha Equipa
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </a>
+            <a href="#classificacao"
+              class="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 text-white font-bold text-sm uppercase tracking-wider transition">
+              Ver Classificação
+            </a>
+          </div>
+
+          <!-- Regras rápidas em cartões -->
+          <div class="grid grid-cols-3 gap-3 pt-4 max-w-xl">
+            <div class="bg-zinc-900/90 border border-zinc-800 rounded-xl p-3.5">
+              <div class="font-display text-2xl sm:text-3xl font-extrabold text-red-500">3 / 2 / 1</div>
+              <div class="text-[11px] sm:text-xs text-zinc-400 font-medium">Vitória, Empate e Derrota</div>
+            </div>
+            <div class="bg-zinc-900/90 border border-zinc-800 rounded-xl p-3.5">
+              <div id="heroPlayersPerTeam" class="font-display text-2xl sm:text-3xl font-extrabold text-white">7</div>
+              <div class="text-[11px] sm:text-xs text-zinc-400 font-medium">Jogadores por Equipa</div>
+            </div>
+            <div class="bg-zinc-900/90 border border-zinc-800 rounded-xl p-3.5">
+              <div id="heroTeamsCount" class="font-display text-2xl sm:text-3xl font-extrabold text-white">0</div>
+              <div class="text-[11px] sm:text-xs text-zinc-400 font-medium">Equipas Inscritas</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cartão Resumo do Campeonato -->
+        <div class="lg:col-span-5">
+          <div class="bg-white text-zinc-900 rounded-2xl shadow-2xl border-t-4 border-red-600 p-6 sm:p-7 space-y-5">
+            <div class="flex items-center justify-between border-b border-zinc-200 pb-4">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-widest text-red-600">Agenda Oficial</span>
+                <h2 class="font-display text-3xl font-black uppercase text-zinc-950">Resumo do Torneio</h2>
+              </div>
+              <span class="px-3 py-1 rounded-full bg-zinc-950 text-white text-xs font-bold uppercase">Quadra</span>
+            </div>
+
+            <div class="space-y-3.5 text-sm">
+              <div class="flex items-start gap-3">
+                <div class="w-9 h-9 rounded-lg bg-red-50 text-red-600 flex items-center justify-center shrink-0 font-bold">📅</div>
+                <div>
+                  <div class="text-xs uppercase font-bold text-zinc-400">Data</div>
+                  <div id="summaryDate" class="font-semibold text-zinc-900">—</div>
+                </div>
+              </div>
+              <div class="flex items-start gap-3">
+                <div class="w-9 h-9 rounded-lg bg-red-50 text-red-600 flex items-center justify-center shrink-0 font-bold">⏰</div>
+                <div>
+                  <div class="text-xs uppercase font-bold text-zinc-400">Hora de Início</div>
+                  <div id="summaryTime" class="font-semibold text-zinc-900">—</div>
+                </div>
+              </div>
+              <div class="flex items-start gap-3">
+                <div class="w-9 h-9 rounded-lg bg-red-50 text-red-600 flex items-center justify-center shrink-0 font-bold">📍</div>
+                <div>
+                  <div class="text-xs uppercase font-bold text-zinc-400">Local do Campeonato</div>
+                  <div id="summaryLocation" class="font-semibold text-zinc-900">—</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-zinc-100 rounded-xl p-4 text-xs text-zinc-600 leading-relaxed border border-zinc-200">
+              <strong class="text-zinc-900">Critério de Pontuação:</strong> Vitória = <strong>3 pts</strong> · Empate = <strong>2 pts</strong> · Derrota = <strong>1 pt</strong> · Saldo de Gol = <strong>GM − GS</strong>.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAINEL ADMIN (VISÍVEL APENAS QUANDO AUTENTICADO) -->
+  <section id="adminPanel" class="hidden bg-zinc-950 text-white border-y-4 border-red-600 py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-zinc-800 pb-5">
+        <div>
+          <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-red-500">
+            <span class="w-2 h-2 rounded-full bg-red-500"></span> Modo Administrador Ativo
+          </span>
+          <h2 class="font-display text-4xl font-black uppercase">Painel de Gestão do Campeonato</h2>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button id="btnExportJSON" type="button" class="px-3.5 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-bold uppercase cursor-pointer transition">Exportar JSON</button>
+          <button id="btnExportCSV" type="button" class="px-3.5 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-bold uppercase cursor-pointer transition">Exportar CSV</button>
+          <button id="btnRestoreDemo" type="button" class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-xs font-bold uppercase cursor-pointer transition">Restaurar Exemplo</button>
+          <button id="btnClearAll" type="button" class="px-3.5 py-2 rounded-xl bg-red-900/70 hover:bg-red-800 border border-red-700 text-xs font-bold uppercase cursor-pointer transition">Limpar Tudo</button>
+          <button id="btnLogoutAdmin" type="button" class="px-3.5 py-2 rounded-xl bg-white text-zinc-950 hover:bg-zinc-200 text-xs font-bold uppercase cursor-pointer transition">Sair do Admin</button>
+        </div>
+      </div>
+
+      <!-- Configurações Gerais: Jogadores, Data, Hora, Local e Código Admin -->
+      <form id="adminSettingsForm" class="bg-zinc-900 border border-zinc-800 rounded-2xl p-6 space-y-5">
+        <h3 class="font-display text-2xl font-bold uppercase text-red-400">1. Configurações do Campeonato &amp; Segurança</h3>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          <div>
+            <label class="block text-xs font-bold uppercase text-zinc-400 mb-1.5">Jogadores / Equipa</label>
+            <input id="cfgPlayersPerTeam" type="number" min="5" max="20" required
+              class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-700 text-white focus:border-red-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-zinc-400 mb-1.5">Data</label>
+            <input id="cfgDate" type="text" placeholder="Ex: 15 de Março de 2027" required
+              class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-700 text-white focus:border-red-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-zinc-400 mb-1.5">Hora</label>
+            <input id="cfgTime" type="text" placeholder="Ex: 09:00" required
+              class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-700 text-white focus:border-red-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-zinc-400 mb-1.5">Local</label>
+            <input id="cfgLocation" type="text" placeholder="Ex: Pavilhão Municipal" required
+              class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-700 text-white focus:border-red-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-zinc-400 mb-1.5">Código Admin</label>
+            <input id="cfgAdminCode" type="text" required
+              class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-700 text-white focus:border-red-500 focus:outline-none" />
+          </div>
+        </div>
+        <div class="flex justify-end">
+          <button type="submit" class="px-6 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 font-bold text-sm uppercase tracking-wider cursor-pointer transition">
+            Guardar Configurações
+          </button>
+        </div>
+      </form>
+
+      <!-- Editor de Resultados / Tabela do Campeonato -->
+      <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 class="font-display text-2xl font-bold uppercase text-red-400">2. Lançamento de Resultados (Cálculo Automático)</h3>
+            <p class="text-xs text-zinc-400">Pontos = (V×3) + (E×2) + (D×1) · Saldo de Gol = GM − GS</p>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left border-collapse">
+            <thead>
+              <tr class="border-b border-zinc-800 text-zinc-400 text-xs uppercase">
+                <th class="py-3 px-2">Equipa</th>
+                <th class="py-3 px-2 w-20 text-center">V</th>
+                <th class="py-3 px-2 w-20 text-center">E</th>
+                <th class="py-3 px-2 w-20 text-center">D</th>
+                <th class="py-3 px-2 w-24 text-center">GM</th>
+                <th class="py-3 px-2 w-24 text-center">GS</th>
+                <th class="py-3 px-2 text-center">SG</th>
+                <th class="py-3 px-2 text-center">Pts</th>
+                <th class="py-3 px-2 text-right">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="adminResultsBody" class="divide-y divide-zinc-800/80"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Equipas Inscritas (Gestão Admin) -->
+      <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-6 space-y-4">
+        <h3 class="font-display text-2xl font-bold uppercase text-red-400">3. Equipas Inscritas (Detalhes e Remoção)</h3>
+        <div id="adminTeamsList" class="grid md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+
+      <!-- Gestão de Melhor Marcador (Artilharia) -->
+      <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-6 space-y-5">
+        <h3 class="font-display text-2xl font-bold uppercase text-red-400">4. Melhor Marcador / Artilharia</h3>
+        <form id="adminScorerForm" class="grid sm:grid-cols-12 gap-3">
+          <input id="scorerPlayerName" type="text" placeholder="Nome do jogador" required
+            class="sm:col-span-5 px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-700 text-white text-sm focus:border-red-500 focus:outline-none" />
+          <input id="scorerTeamName" list="teamsDatalist" type="text" placeholder="Equipa" required
+            class="sm:col-span-4 px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-700 text-white text-sm focus:border-red-500 focus:outline-none" />
+          <datalist id="teamsDatalist"></datalist>
+          <input id="scorerGoals" type="number" min="0" value="1" required
+            class="sm:col-span-1 px-3 py-2.5 rounded-xl bg-zinc-950 border border-zinc-700 text-white text-sm text-center focus:border-red-500 focus:outline-none" />
+          <button type="submit"
+            class="sm:col-span-2 px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 font-bold text-xs uppercase tracking-wider cursor-pointer transition">
+            Adicionar
+          </button>
+        </form>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead>
+              <tr class="border-b border-zinc-800 text-zinc-400 text-xs uppercase">
+                <th class="py-2.5 px-3">Jogador</th>
+                <th class="py-2.5 px-3">Equipa</th>
+                <th class="py-2.5 px-3 text-center">Golos</th>
+                <th class="py-2.5 px-3 text-right">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="adminScorersBody" class="divide-y divide-zinc-800/80"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTEÚDO PRINCIPAL PÚBLICO -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-16">
+
+    <!-- FORMULÁRIO DE INSCRIÇÃO DE EQUIPAS -->
+    <section id="inscricao" class="bg-white rounded-3xl shadow-xl border border-zinc-200 overflow-hidden">
+      <div class="bg-zinc-950 text-white px-6 sm:px-10 py-7 border-b-4 border-red-600 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-red-500">Inscrição Oficial</span>
+          <h2 class="font-display text-4xl font-black uppercase">Inscrever Equipa no Campeonato</h2>
+          <p class="text-sm text-zinc-300 mt-1">
+            Sem limite de equipas. Preencha o nome, a localidade e o elenco (<span id="formPlayersCountLabel" class="text-red-400 font-bold">7</span> jogadores definidos pelo admin).
+          </p>
+        </div>
+        <div class="px-4 py-2 rounded-xl bg-red-600/20 border border-red-500/40 text-xs font-bold uppercase tracking-wider text-red-300 shrink-0">
+          Elenco: <span id="formPlayersBadge">7</span> Atletas
+        </div>
+      </div>
+
+      <form id="registrationForm" class="p-6 sm:p-10 space-y-8">
+        <div class="grid md:grid-cols-2 gap-6">
+          <div>
+            <label for="teamName" class="block text-xs font-bold uppercase tracking-wider text-zinc-700 mb-2">
+              Nome da Equipa *
+            </label>
+            <input id="teamName" type="text" required placeholder="Ex: Dragões do Atlântico"
+              class="w-full px-4 py-3 rounded-xl border border-zinc-300 bg-zinc-50 focus:bg-white focus:border-red-600 focus:outline-none transition" />
+          </div>
+          <div>
+            <label for="teamLocality" class="block text-xs font-bold uppercase tracking-wider text-zinc-700 mb-2">
+              Localidade da Equipa *
+            </label>
+            <input id="teamLocality" type="text" required placeholder="Ex: Praia / Achada Santo António"
+              class="w-full px-4 py-3 rounded-xl border border-zinc-300 bg-zinc-50 focus:bg-white focus:border-red-600 focus:outline-none transition" />
+          </div>
+        </div>
+
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-display text-2xl font-extrabold uppercase text-zinc-900">Elementos da Equipa</h3>
+              <p class="text-xs text-zinc-500">Insira o nome completo ou camisola de cada atleta.</p>
+            </div>
+            <button id="btnAddExtraPlayer" type="button"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-zinc-300 hover:border-red-600 hover:text-red-600 text-xs font-bold uppercase transition cursor-pointer">
+              + Adicionar Suplente Extra
+            </button>
+          </div>
+
+          <div id="playersInputsGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+
+        <div class="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-zinc-200">
+          <p class="text-xs text-zinc-500">
+            Ao inscrever, a equipa entra automaticamente na tabela de classificação com estatísticas zeradas.
+          </p>
+          <button type="submit"
+            class="px-8 py-4 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-sm uppercase tracking-wider shadow-lg shadow-red-600/25 transition cursor-pointer">
+            Confirmar Inscrição
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- CLASSIFICAÇÃO E MELHOR MARCADOR -->
+    <div class="grid lg:grid-cols-12 gap-8 items-start">
+      <!-- Tabela de Classificação -->
+      <section id="classificacao" class="lg:col-span-8 bg-white rounded-3xl shadow-xl border border-zinc-200 overflow-hidden">
+        <div class="px-6 sm:px-8 py-6 bg-zinc-950 text-white border-b-4 border-red-600 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-widest text-red-500">Tabela Oficial</span>
+            <h2 class="font-display text-3xl sm:text-4xl font-black uppercase">Classificação do Campeonato</h2>
+          </div>
+          <span class="text-xs text-zinc-400 font-medium">V=3 · E=2 · D=1</span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead>
+              <tr class="bg-zinc-100 text-zinc-700 text-xs uppercase border-b border-zinc-200">
+                <th class="py-3.5 px-4 w-12">#</th>
+                <th class="py-3.5 px-4">Equipa</th>
+                <th class="py-3.5 px-2 text-center" title="Jogos">J</th>
+                <th class="py-3.5 px-2 text-center" title="Vitórias">V</th>
+                <th class="py-3.5 px-2 text-center" title="Empates">E</th>
+                <th class="py-3.5 px-2 text-center" title="Derrotas">D</th>
+                <th class="py-3.5 px-2 text-center" title="Golos Marcados">GM</th>
+                <th class="py-3.5 px-2 text-center" title="Golos Sofridos">GS</th>
+                <th class="py-3.5 px-2 text-center" title="Saldo de Gol">SG</th>
+                <th class="py-3.5 px-4 text-center font-extrabold text-red-600">PTS</th>
+              </tr>
+            </thead>
+            <tbody id="standingsBody" class="divide-y divide-zinc-200"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Tabela de Melhor Marcador -->
+      <section id="artilharia" class="lg:col-span-4 bg-white rounded-3xl shadow-xl border border-zinc-200 overflow-hidden">
+        <div class="px-6 py-6 bg-zinc-950 text-white border-b-4 border-red-600">
+          <span class="text-xs font-bold uppercase tracking-widest text-red-500">Bota de Ouro</span>
+          <h2 class="font-display text-3xl font-black uppercase">Melhor Marcador</h2>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead>
+              <tr class="bg-zinc-100 text-zinc-700 text-xs uppercase border-b border-zinc-200">
+                <th class="py-3 px-4 w-10">#</th>
+                <th class="py-3 px-3">Jogador</th>
+                <th class="py-3 px-3 text-right">Golos</th>
+              </tr>
+            </thead>
+            <tbody id="scorersBody" class="divide-y divide-zinc-200"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- RODAPÉ COM INFORMAÇÕES DO CAMPEONATO -->
+  <footer id="info-campeonato" class="bg-zinc-950 text-white border-t-4 border-red-600 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div class="grid md:grid-cols-4 gap-8 items-start">
+        <div class="md:col-span-2 space-y-3">
+          <div class="font-display text-3xl font-black uppercase">
+            Handebol<span class="text-red-500">Pro</span>
+          </div>
+          <p class="text-sm text-zinc-400 max-w-md">
+            Plataforma de inscrição, gestão de equipas, classificação automática e artilharia para o Campeonato de Handebol.
+          </p>
+        </div>
+
+        <div class="space-y-2">
+          <div class="text-xs font-bold uppercase tracking-widest text-red-500">Data e Hora</div>
+          <p id="footerDate" class="text-sm font-semibold text-white">—</p>
+          <p id="footerTime" class="text-sm text-zinc-300">—</p>
+        </div>
+
+        <div class="space-y-2">
+          <div class="text-xs font-bold uppercase tracking-widest text-red-500">Local do Campeonato</div>
+          <p id="footerLocation" class="text-sm font-semibold text-white">—</p>
+        </div>
+      </div>
+
+      <div class="mt-10 pt-6 border-t border-zinc-800 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-500">
+        <span>© <span id="currentYear">2026</span> Campeonato de Handebol. Todos os direitos reservados.</span>
+        <span>Pontuação: V=3 · E=2 · D=1 · SG=GM−GS</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- MODAL DE LOGIN ADMIN -->
+  <div id="adminModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="bg-zinc-950 text-white border-2 border-red-600 rounded-2xl max-w-md w-full p-6 sm:p-7 shadow-2xl space-y-5">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-red-500">Acesso Restrito</span>
+          <h3 class="font-display text-3xl font-black uppercase">Entrar no Modo Admin</h3>
+        </div>
+        <button id="btnCloseModal" type="button" class="text-zinc-400 hover:text-white text-xl font-bold px-2 cursor-pointer">✕</button>
+      </div>
+
+      <form id="adminLoginForm" class="space-y-4">
+        <div>
+          <label for="adminCodeInput" class="block text-xs font-bold uppercase text-zinc-400 mb-1.5">Código de Acesso</label>
+          <input id="adminCodeInput" type="password" required placeholder="Digite o código admin"
+            class="w-full px-4 py-3 rounded-xl bg-zinc-900 border border-zinc-700 text-white focus:border-red-500 focus:outline-none" />
+          <p class="text-[11px] text-zinc-500 mt-1.5">Código padrão inicial: <code class="text-zinc-300">HANDEBOL2026</code> (alterável no painel).</p>
+        </div>
+        <button type="submit"
+          class="w-full py-3 rounded-xl bg-red-600 hover:bg-red-500 font-bold text-sm uppercase tracking-wider cursor-pointer transition">
+          Desbloquear Painel
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- CONTAINER DE NOTIFICAÇÕES TOAST -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm"></div>
+
+  <script>
+    /**
+     * Estado e persistência em localStorage
+     */
+    const STORAGE_KEY = 'handebol_pro_state_v1';
+
+    const DEFAULT_STATE = {
+      settings: {
+        playersPerTeam: 7,
+        date: '18 de Abril de 2027',
+        time: '09:30',
+        location: 'Pavilhão Desportivo Vává Duarte — Praia',
+        adminCode: 'HANDEBOL2026'
+      },
+      teams: [
+        {
+          id: 't-1',
+          name: 'Águias da Quadra',
+          locality: 'Praia',
+          players: ['Lucas Mendes', 'Tiago Silva', 'Rui Semedo', 'Bruno Tavares', 'Fábio Varela', 'André Lopes', 'Diogo Brito'],
+          stats: { w: 2, d: 1, l: 0, gf: 78, ga: 64 }
+        },
+        {
+          id: 't-2',
+          name: 'Leões do Atlântico',
+          locality: 'Mindelo',
+          players: ['Carlos Rocha', 'Pedro Nunes', 'Henrique Alves', 'Nuno Costa', 'Vasco Lima', 'Rafael Reis', 'João Mota'],
+          stats: { w: 2, d: 0, l: 1, gf: 74, ga: 69 }
+        },
+        {
+          id: 't-3',
+          name: 'Relâmpagos HC',
+          locality: 'Assomada',
+          players: ['Samuel Pires', 'Dário Correia', 'Mateus Gomes', 'Igor Ramos', 'Hugo Cruz', 'Paulo Pinto', 'Simão Dias'],
+          stats: { w: 0, d: 1, l: 2, gf: 60, ga: 79 }
+        }
+      ],
+      scorers: [
+        { id: 's-1', player: 'Lucas Mendes', team: 'Águias da Quadra', goals: 24 },
+        { id: 's-2', player: 'Carlos Rocha', team: 'Leões do Atlântico', goals: 21 },
+        { id: 's-3', player: 'Samuel Pires', team: 'Relâmpagos HC', goals: 15 }
+      ]
+    };
+
+    let state = loadState();
+    let isAdminLoggedIn = false;
+    let extraPlayerCount = 0;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        return {
+          settings: { ...DEFAULT_STATE.settings, ...(parsed.settings || {}) },
+          teams: Array.isArray(parsed.teams) ? parsed.teams : structuredClone(DEFAULT_STATE.teams),
+          scorers: Array.isArray(parsed.scorers) ? parsed.scorers : structuredClone(DEFAULT_STATE.scorers)
+        };
+      } catch (err) {
+        console.error('Erro ao carregar localStorage:', err);
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        showToast('Não foi possível guardar no navegador.', 'error');
+      }
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const color = type === 'error' ? 'bg-red-700 border-red-400' : 'bg-zinc-950 border-red-500';
+      el.className = `toast-enter ${color} text-white border-l-4 px-4 py-3 rounded-xl shadow-xl text-sm font-medium flex items-center gap-2.5`;
+      el.innerHTML = `<span>${type === 'error' ? '⚠️' : '✅'}</span><span>${escapeHtml(message)}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 3200);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function calcTeamPoints(stats) {
+      const w = Number(stats.w) || 0;
+      const d = Number(stats.d) || 0;
+      const l = Number(stats.l) || 0;
+      return (w * 3) + (d * 2) + (l * 1);
+    }
+
+    function calcGoalDiff(stats) {
+      return (Number(stats.gf) || 0) - (Number(stats.ga) || 0);
+    }
+
+    function getSortedTeams() {
+      return [...state.teams].sort((a, b) => {
+        const ptsA = calcTeamPoints(a.stats);
+        const ptsB = calcTeamPoints(b.stats);
+        if (ptsB !== ptsA) return ptsB - ptsA;
+        const sgA = calcGoalDiff(a.stats);
+        const sgB = calcGoalDiff(b.stats);
+        if (sgB !== sgA) return sgB - sgA;
+        return (Number(b.stats.gf) || 0) - (Number(a.stats.gf) || 0);
+      });
+    }
+
+    /**
+     * Renderização da UI Pública
+     */
+    function renderPublic() {
+      const { playersPerTeam, date, time, location } = state.settings;
+
+      document.getElementById('heroPlayersPerTeam').textContent = playersPerTeam;
+      document.getElementById('heroTeamsCount').textContent = state.teams.length;
+      document.getElementById('formPlayersCountLabel').textContent = playersPerTeam;
+      document.getElementById('formPlayersBadge').textContent = playersPerTeam;
+
+      document.getElementById('summaryDate').textContent = date;
+      document.getElementById('summaryTime').textContent = time;
+      document.getElementById('summaryLocation').textContent = location;
+
+      document.getElementById('footerDate').textContent = date;
+      document.getElementById('footerTime').textContent = time;
+      document.getElementById('footerLocation').textContent = location;
+      document.getElementById('currentYear').textContent = new Date().getFullYear();
+
+      renderPlayerInputs();
+      renderStandings();
+      renderScorers();
+    }
+
+    function renderPlayerInputs() {
+      const grid = document.getElementById('playersInputsGrid');
+      const total = Number(state.settings.playersPerTeam) + extraPlayerCount;
+      const existingValues = Array.from(grid.querySelectorAll('input')).map(i => i.value);
+
+      grid.innerHTML = '';
+      for (let i = 0; i < total; i++) {
+        const isExtra = i >= Number(state.settings.playersPerTeam);
+        const div = document.createElement('div');
+        div.innerHTML = `
+          <label class="block text-xs font-semibold text-zinc-600 mb-1">
+            Jogador ${i + 1} ${isExtra ? '<span class="text-red-600">(Suplente)</span>' : '*'}
+          </label>
+          <input type="text" data-player-input ${isExtra ? '' : 'required'}
+            value="${escapeHtml(existingValues[i] || '')}"
+            placeholder="Nome do atleta ${i + 1}"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 bg-zinc-50 focus:bg-white focus:border-red-600 focus:outline-none text-sm transition" />
+        `;
+        grid.appendChild(div);
+      }
+    }
+
+    function renderStandings() {
+      const tbody = document.getElementById('standingsBody');
+      const sorted = getSortedTeams();
+
+      if (!sorted.length) {
+        tbody.innerHTML = `<tr><td colspan="10" class="py-10 text-center text-zinc-500">Nenhuma equipa inscrita ainda.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = sorted.map((team, idx) => {
+        const w = Number(team.stats.w) || 0;
+        const d = Number(team.stats.d) || 0;
+        const l = Number(team.stats.l) || 0;
+        const gf = Number(team.stats.gf) || 0;
+        const ga = Number(team.stats.ga) || 0;
+        const j = w + d + l;
+        const sg = gf - ga;
+        const pts = calcTeamPoints(team.stats);
+
+        const rankBadge = idx === 0
+          ? 'bg-red-600 text-white'
+          : idx === 1
+            ? 'bg-zinc-900 text-white'
+            : 'bg-zinc-200 text-zinc-800';
+
+        return `
+          <tr class="hover:bg-red-50/40 transition">
+            <td class="py-3.5 px-4">
+              <span class="inline-flex w-6 h-6 items-center justify-center rounded-md text-xs font-extrabold ${rankBadge}">${idx + 1}</span>
+            </td>
+            <td class="py-3.5 px-4">
+              <div class="font-bold text-zinc-950">${escapeHtml(team.name)}</div>
+              <div class="text-xs text-zinc-500">${escapeHtml(team.locality)}</div>
+            </td>
+            <td class="py-3.5 px-2 text-center font-medium">${j}</td>
+            <td class="py-3.5 px-2 text-center font-semibold text-emerald-700">${w}</td>
+            <td class="py-3.5 px-2 text-center font-medium text-zinc-700">${d}</td>
+            <td class="py-3.5 px-2 text-center font-medium text-red-700">${l}</td>
+            <td class="py-3.5 px-2 text-center">${gf}</td>
+            <td class="py-3.5 px-2 text-center">${ga}</td>
+            <td class="py-3.5 px-2 text-center font-bold ${sg > 0 ? 'text-emerald-700' : sg < 0 ? 'text-red-600' : 'text-zinc-600'}">
+              ${sg > 0 ? `+${sg}` : sg}
+            </td>
+            <td class="py-3.5 px-4 text-center font-display text-2xl font-black text-red-600">${pts}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderScorers() {
+      const tbody = document.getElementById('scorersBody');
+      const sorted = [...state.scorers].sort((a, b) => (Number(b.goals) || 0) - (Number(a.goals) || 0));
+
+      if (!sorted.length) {
+        tbody.innerHTML = `<tr><td colspan="3" class="py-10 text-center text-zinc-500">Sem golos registados.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = sorted.map((s, idx) => `
+        <tr class="hover:bg-red-50/40 transition">
+          <td class="py-3.5 px-4 font-extrabold ${idx === 0 ? 'text-red-600' : 'text-zinc-500'}">${idx + 1}</td>
+          <td class="py-3.5 px-3">
+            <div class="font-bold text-zinc-900">${escapeHtml(s.player)}</div>
+            <div class="text-xs text-zinc-500">${escapeHtml(s.team)}</div>
+          </td>
+          <td class="py-3.5 px-4 text-right font-display text-2xl font-black text-zinc-950">${Number(s.goals) || 0}</td>
+        </tr>
+      `).join('');
+    }
+
+    /**
+     * Renderização do Painel Admin
+     */
+    function renderAdmin() {
+      const panel = document.getElementById('adminPanel');
+      const btnLabel = document.getElementById('adminBtnLabel');
+
+      if (!isAdminLoggedIn) {
+        panel.classList.add('hidden');
+        btnLabel.textContent = 'Admin';
+        return;
+      }
+
+      panel.classList.remove('hidden');
+      btnLabel.textContent = 'Painel Ativo';
+
+      document.getElementById('cfgPlayersPerTeam').value = state.settings.playersPerTeam;
+      document.getElementById('cfgDate').value = state.settings.date;
+      document.getElementById('cfgTime').value = state.settings.time;
+      document.getElementById('cfgLocation').value = state.settings.location;
+      document.getElementById('cfgAdminCode').value = state.settings.adminCode;
+
+      // Datalist de equipas para artilharia
+      const datalist = document.getElementById('teamsDatalist');
+      datalist.innerHTML = state.teams.map(t => `<option value="${escapeHtml(t.name)}"></option>`).join('');
+
+      // Tabela de resultados
+      const resultsBody = document.getElementById('adminResultsBody');
+      resultsBody.innerHTML = state.teams.map(t => {
+        const sg = calcGoalDiff(t.stats);
+        const pts = calcTeamPoints(t.stats);
+        return `
+          <tr data-team-id="${t.id}">
+            <td class="py-2.5 px-2 font-bold text-white">${escapeHtml(t.name)}</td>
+            <td class="py-2.5 px-2"><input type="number" min="0" data-stat="w" value="${t.stats.w}" class="w-16 mx-auto block px-2 py-1.5 rounded-lg bg-zinc-950 border border-zinc-700 text-center text-white" /></td>
+            <td class="py-2.5 px-2"><input type="number" min="0" data-stat="d" value="${t.stats.d}" class="w-16 mx-auto block px-2 py-1.5 rounded-lg bg-zinc-950 border border-zinc-700 text-center text-white" /></td>
+            <td class="py-2.5 px-2"><input type="number" min="0" data-stat="l" value="${t.stats.l}" class="w-16 mx-auto block px-2 py-1.5 rounded-lg bg-zinc-950 border border-zinc-700 text-center text-white" /></td>
+            <td class="py-2.5 px-2"><input type="number" min="0" data-stat="gf" value="${t.stats.gf}" class="w-20 mx-auto block px-2 py-1.5 rounded-lg bg-zinc-950 border border-zinc-700 text-center text-white" /></td>
+            <td class="py-2.5 px-2"><input type="number" min="0" data-stat="ga" value="${t.stats.ga}" class="w-20 mx-auto block px-2 py-1.5 rounded-lg bg-zinc-950 border border-zinc-700 text-center text-white" /></td>
+            <td class="py-2.5 px-2 text-center font-bold ${sg >= 0 ? 'text-emerald-400' : 'text-red-400'}">${sg}</td>
+            <td class="py-2.5 px-2 text-center font-display text-xl font-black text-red-500">${pts}</td>
+            <td class="py-2.5 px-2 text-right">
+              <button type="button" onclick="saveTeamStats('${t.id}')" class="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-xs font-bold uppercase cursor-pointer">Guardar</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      // Cartões de equipas inscritas
+      const teamsList = document.getElementById('adminTeamsList');
+      if (!state.teams.length) {
+        teamsList.innerHTML = `<p class="text-sm text-zinc-400">Nenhuma equipa inscrita.</p>`;
+      } else {
+        teamsList.innerHTML = state.teams.map(t => `
+          <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-4 space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h4 class="font-bold text-white">${escapeHtml(t.name)}</h4>
+                <p class="text-xs text-zinc-400">${escapeHtml(t.locality)} · ${t.players.length} atletas</p>
+              </div>
+              <button type="button" onclick="removeTeam('${t.id}')" class="px-2.5 py-1 rounded-lg bg-red-950 hover:bg-red-700 text-red-300 hover:text-white text-xs font-bold cursor-pointer">Remover</button>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${t.players.map(p => `<span class="px-2 py-0.5 rounded-md bg-zinc-900 border border-zinc-800 text-[11px] text-zinc-300">${escapeHtml(p)}</span>`).join('')}
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // Tabela admin de artilharia
+      const scorersBody = document.getElementById('adminScorersBody');
+      const sortedScorers = [...state.scorers].sort((a, b) => (Number(b.goals) || 0) - (Number(a.goals) || 0));
+      scorersBody.innerHTML = sortedScorers.map(s => `
+        <tr>
+          <td class="py-2.5 px-3 font-semibold text-white">${escapeHtml(s.player)}</td>
+          <td class="py-2.5 px-3 text-zinc-400">${escapeHtml(s.team)}</td>
+          <td class="py-2.5 px-3 text-center">
+            <input type="number" min="0" value="${Number(s.goals) || 0}" onchange="updateScorerGoals('${s.id}', this.value)"
+              class="w-20 px-2 py-1 rounded-lg bg-zinc-950 border border-zinc-700 text-center text-white" />
+          </td>
+          <td class="py-2.5 px-3 text-right">
+            <button type="button" onclick="removeScorer('${s.id}')" class="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-red-700 text-xs font-bold cursor-pointer">Excluir</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    /**
+     * Ações Globais do Admin
+     */
+    window.saveTeamStats = function (teamId) {
+      const row = document.querySelector(`tr[data-team-id="${teamId}"]`);
+      if (!row) return;
+      const team = state.teams.find(t => t.id === teamId);
+      if (!team) return;
+
+      team.stats = {
+        w: Math.max(0, parseInt(row.querySelector('[data-stat="w"]').value, 10) || 0),
+        d: Math.max(0, parseInt(row.querySelector('[data-stat="d"]').value, 10) || 0),
+        l: Math.max(0, parseInt(row.querySelector('[data-stat="l"]').value, 10) || 0),
+        gf: Math.max(0, parseInt(row.querySelector('[data-stat="gf"]').value, 10) || 0),
+        ga: Math.max(0, parseInt(row.querySelector('[data-stat="ga"]').value, 10) || 0),
+      };
+
+      saveState();
+      renderPublic();
+      renderAdmin();
+      showToast(`Resultados de "${team.name}" atualizados.`);
+    };
+
+    window.removeTeam = function (teamId) {
+      const team = state.teams.find(t => t.id === teamId);
+      state.teams = state.teams.filter(t => t.id !== teamId);
+      saveState();
+      renderPublic();
+      renderAdmin();
+      showToast(`Equipa "${team?.name || ''}" removida.`);
+    };
+
+    window.updateScorerGoals = function (scorerId, value) {
+      const scorer = state.scorers.find(s => s.id === scorerId);
+      if (!scorer) return;
+      scorer.goals = Math.max(0, parseInt(value, 10) || 0);
+      saveState();
+      renderScorers();
+      renderAdmin();
+      showToast(`Golos de ${scorer.player} atualizados.`);
+    };
+
+    window.removeScorer = function (scorerId) {
+      state.scorers = state.scorers.filter(s => s.id !== scorerId);
+      saveState();
+      renderScorers();
+      renderAdmin();
+      showToast('Marcador removido.');
+    };
+
+    /**
+     * Eventos
+     */
+    document.getElementById('btnAdminToggle').addEventListener('click', () => {
+      if (isAdminLoggedIn) {
+        document.getElementById('adminPanel').scrollIntoView({ behavior: 'smooth' });
+        return;
+      }
+      const modal = document.getElementById('adminModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.getElementById('adminCodeInput').focus();
+    });
+
+    document.getElementById('btnCloseModal').addEventListener('click', () => {
+      const modal = document.getElementById('adminModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    });
+
+    document.getElementById('adminLoginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const code = document.getElementById('adminCodeInput').value.trim();
+      if (code === state.settings.adminCode) {
+        isAdminLoggedIn = true;
+        document.getElementById('adminCodeInput').value = '';
+        document.getElementById('adminModal').classList.add('hidden');
+        document.getElementById('adminModal').classList.remove('flex');
+        renderAdmin();
+        document.getElementById('adminPanel').scrollIntoView({ behavior: 'smooth' });
+        showToast('Modo Administrador desbloqueado.');
+      } else {
+        showToast('Código de acesso inválido.', 'error');
+      }
+    });
+
+    document.getElementById('btnLogoutAdmin').addEventListener('click', () => {
+      isAdminLoggedIn = false;
+      renderAdmin();
+      showToast('Sessão Admin encerrada.');
+    });
+
+    document.getElementById('adminSettingsForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      state.settings.playersPerTeam = Math.min(20, Math.max(5, parseInt(document.getElementById('cfgPlayersPerTeam').value, 10) || 7));
+      state.settings.date = document.getElementById('cfgDate').value.trim() || state.settings.date;
+      state.settings.time = document.getElementById('cfgTime').value.trim() || state.settings.time;
+      state.settings.location = document.getElementById('cfgLocation').value.trim() || state.settings.location;
+      const newCode = document.getElementById('cfgAdminCode').value.trim();
+      if (newCode) state.settings.adminCode = newCode;
+
+      extraPlayerCount = 0;
+      saveState();
+      renderPublic();
+      renderAdmin();
+      showToast('Configurações do campeonato guardadas.');
+    });
+
+    document.getElementById('btnAddExtraPlayer').addEventListener('click', () => {
+      extraPlayerCount += 1;
+      renderPlayerInputs();
+      showToast('Campo de suplente extra adicionado.');
+    });
+
+    document.getElementById('registrationForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('teamName').value.trim();
+      const locality = document.getElementById('teamLocality').value.trim();
+      const players = Array.from(document.querySelectorAll('[data-player-input]'))
+        .map(input => input.value.trim())
+        .filter(Boolean);
+
+      if (!name || !locality || players.length < Number(state.settings.playersPerTeam)) {
+        showToast(`Preencha o nome, localidade e pelo menos ${state.settings.playersPerTeam} jogadores.`, 'error');
+        return;
+      }
+
+      state.teams.push({
+        id: 't-' + Date.now(),
+        name,
+        locality,
+        players,
+        stats: { w: 0, d: 0, l: 0, gf: 0, ga: 0 }
+      });
+
+      saveState();
+      e.target.reset();
+      extraPlayerCount = 0;
+      renderPublic();
+      if (isAdminLoggedIn) renderAdmin();
+      showToast(`Equipa "${name}" inscrita com sucesso!`);
+      document.getElementById('classificacao').scrollIntoView({ behavior: 'smooth' });
+    });
+
+    document.getElementById('adminScorerForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const player = document.getElementById('scorerPlayerName').value.trim();
+      const team = document.getElementById('scorerTeamName').value.trim();
+      const goals = Math.max(0, parseInt(document.getElementById('scorerGoals').value, 10) || 0);
+
+      if (!player || !team) return;
+      state.scorers.push({ id: 's-' + Date.now(), player, team, goals });
+      saveState();
+      e.target.reset();
+      document.getElementById('scorerGoals').value = 1;
+      renderScorers();
+      renderAdmin();
+      showToast(`Marcador "${player}" adicionado.`);
+    });
+
+    document.getElementById('btnRestoreDemo').addEventListener('click', () => {
+      state = structuredClone(DEFAULT_STATE);
+      saveState();
+      renderPublic();
+      renderAdmin();
+      showToast('Dados de exemplo restaurados.');
+    });
+
+    document.getElementById('btnClearAll').addEventListener('click', () => {
+      state.teams = [];
+      state.scorers = [];
+      saveState();
+      renderPublic();
+      renderAdmin();
+      showToast('Equipas e artilharia limpas.');
+    });
+
+    function downloadFile(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    document.getElementById('btnExportJSON').addEventListener('click', () => {
+      downloadFile('campeonato-handebol.json', JSON.stringify(state, null, 2), 'application/json');
+      showToast('Exportado em JSON.');
+    });
+
+    document.getElementById('btnExportCSV').addEventListener('click', () => {
+      const rows = [['Pos', 'Equipa', 'Localidade', 'J', 'V', 'E', 'D', 'GM', 'GS', 'SG', 'PTS']];
+      getSortedTeams().forEach((t, i) => {
+        const j = (t.stats.w || 0) + (t.stats.d || 0) + (t.stats.l || 0);
+        const sg = calcGoalDiff(t.stats);
+        const pts = calcTeamPoints(t.stats);
+        rows.push([i + 1, t.name, t.locality, j, t.stats.w, t.stats.d, t.stats.l, t.stats.gf, t.stats.ga, sg, pts]);
+      });
+      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      downloadFile('classificacao-handebol.csv', csv, 'text/csv;charset=utf-8;');
+      showToast('Classificação exportada em CSV.');
+    });
+
+    // Inicialização
+    renderPublic();
+  </script>
+</body>
+</html>
